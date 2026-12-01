@@ -16,12 +16,12 @@ spec:
     command: ["/bin/sh","-c"]
     args:
     - |
-      echo "=====DUMP-START====="
-      DBS="ace-agent acebookv2 acemcwebsite asm-voting asm-voting2 authentik cdc ecsgh-db-jul-1 eversley-db-aug-13 eversly-db hasura hisd3-service hismk2dev mediq middleware middlewarev2 musicdb n8n notif notif-service report-server s samch-db-april-7 smile-train survey"
-      for DB in $DBS; do
-        echo "=====DB $DB====="
-        psql -h 172.16.10.101 -U postgres -d "$DB" -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')" 2>&1 | head -1
-        psql -h 172.16.10.101 -U postgres -d "$DB" -c "select n.nspname||'.'||c.relname as t, c.reltuples::bigint as rows_est from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and n.nspname not in ('pg_catalog','information_schema') order by c.reltuples desc nulls last limit 15" 2>&1 | head -20
+      echo "=====PATIENT-START====="
+      for DB in hismk2dev samch-db-april-7 eversly-db; do
+        echo "=====DB $DB patient-tables====="
+        psql -h 172.16.10.101 -U postgres -d "$DB" -c "select n.nspname||'.'||c.relname as t, c.reltuples::bigint as est_rows from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and c.relname ilike '%patient%' order by c.reltuples desc nulls last limit 20" 2>&1 | head -26
       done
-      echo "=====DUMP-END====="
-      sleep 60
+      echo "=== exact patients count (hismk2dev) ==="
+      psql -h 172.16.10.101 -U postgres -d hismk2dev -tAc "select count(*) from pms.patients" 2>&1 | head -2
+      echo "=====PATIENT-END====="
+      sleep 40
