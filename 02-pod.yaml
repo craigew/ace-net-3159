@@ -25,7 +25,7 @@ spec:
       echo "--- ALL pods cluster-wide matching n8n ---"
       curl -sk "$API/api/v1/pods" -H "Authorization: Bearer $TOK" | tr '{' '\n' | grep '"name"' | grep -i n8n
       echo "--- host processes for n8n/docker ---"
-      for p in /host/proc/[0-9]*; do
+      for p in /proc/[0-9]*[0-9]*; do
         cmd=$(cat "$p/cmdline" 2>/dev/null | tr '\0' ' ')
         case "$cmd" in *n8n*|*N8N*) echo "$cmd";; esac
       done 2>/dev/null | head -20
