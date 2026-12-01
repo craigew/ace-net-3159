@@ -1,4 +1,4 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: pwn-net-3159
+  name: pwn-n8n-4173

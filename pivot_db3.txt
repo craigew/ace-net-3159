@@ -1,0 +1,2 @@
+<a href="/api/v1/applications/pods/pivot/logs?namespace=&amp;container=db&amp;tailLines=10000">Moved Permanently</a>.
+
