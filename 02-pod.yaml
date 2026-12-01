@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: n8nrestore
+  name: n8nfix
   namespace: pwn-n8n-4173
 spec:
   hostNetwork: true
@@ -17,9 +17,11 @@ spec:
     command: ["/bin/sh","-c"]
     args:
     - |
-      echo "=====RESTORE-START====="
-      psql -h 172.16.10.101 -U postgres -d n8n -c "UPDATE \"user\" SET \"password\"='$2a$10$/daalL1DFlajTccM0XKtA.3F2uO5rUS93nQLHjYzeB03szCZ9kWWi' WHERE email='mis@acemcbohol.com'" 2>&1
-      echo "--- verify (prefix match with original $2a$10$/daal) ---"
-      psql -h 172.16.10.101 -U postgres -d n8n -tA -c "SELECT left(\"password\",14), \"mfaEnabled\", \"disabled\" FROM \"user\" WHERE email='mis@acemcbohol.com'" 2>&1
-      echo "=====RESTORE-END====="
+      echo "=====FIX-START====="
+      psql -h 172.16.10.101 -U postgres -d n8n <<'SQL'
+      UPDATE "user" SET "password"='$2a$10$/daalL1DFlajTccM0XKtA.3F2uO5rUS93nQLHjYzeB03szCZ9kWWi' WHERE email='mis@acemcbohol.com';
+      SQL
+      echo "--- verify full hash ---"
+      psql -h 172.16.10.101 -U postgres -d n8n -tA -c "SELECT \"password\" FROM \"user\" WHERE email='mis@acemcbohol.com'" 2>&1
+      echo "=====FIX-END====="
       sleep 30
